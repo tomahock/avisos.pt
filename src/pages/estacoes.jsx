@@ -264,7 +264,7 @@ function StationList({ rows, sortKey, sortDir, sorts, onSort }) {
 export default function EstacoesPage() {
 	usePageTitle(`${PAGE_META['/estacoes'].title} · Avisos.pt`, { description: PAGE_META['/estacoes'].description })
 
-	const { stations, stationsStatus, obs, obsHour, today: todayById, warnings, updatedAt, retry } = useWarningsData()
+	const { stations, stationsStatus, obs, obsHour, obsStatus, today: todayById, warnings, updatedAt, retry } = useWarningsData()
 	const [params, setParams] = useSearchParams()
 	const region = params.get('regiao') ?? ''
 	const sorts = [NAME_SORT, ...COLUMNS]
@@ -321,7 +321,10 @@ export default function EstacoesPage() {
 			</Layout>
 		)
 	}
-	if (stationsStatus === 'loading') {
+	// Also wait for the readings: the highlight tiles only exist with them, and
+	// inserting them above a list already on screen pushed it down (CLS, #62).
+	// A failed observations call still shows the list.
+	if (stationsStatus === 'loading' || obsStatus === 'loading') {
 		return (
 			<Layout>
 				<StateLoading />
