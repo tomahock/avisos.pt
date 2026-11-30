@@ -209,6 +209,10 @@ Stations (`/v2/weather/stations/ipma`) — GeoJSON FeatureCollection, coordinate
 - Colors for Leaflet come from `LEVELS[…].fill` (hex), NOT the `bar` Tailwind class.
 - CSS is a single `src/index.css` imported from `src/main.jsx`. Leaflet CSS is imported directly by `WarningsMap.jsx` so it ships only in the map bundle.
 - Font Awesome 6 icons load via CDN in `index.html` (`fas` prefix).
+- **Layout shift (CLS, #62)** — three rules, pinned by `e2e/layout-shift.spec.js` and `tests/pages/estacoes-loading.test.jsx`:
+  - `<main>` in `layouts/index.jsx` is `min-h-screen`, so while a page waits for `/api/*` the footer is already below the fold (it used to sit at the bottom of the screen and be pushed out, ~0.45 on phones);
+  - Fira Sans loads with `display=optional`, not `swap` (the late swap re-wrapped the text, ~0.2);
+  - never insert content *above* something already drawn when a second request lands — `/estacoes` waits for `obsStatus` (`useWarningsData`) as well as the catalog, because the highlight tiles only exist with readings.
 
 ## Not yet implemented
 
