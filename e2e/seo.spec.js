@@ -81,11 +81,23 @@ test('unknown /api route is a JSON 404', async ({ request }) => {
 	const res = await request.get('/api/nope')
 	expect(res.status()).toBe(404)
 	expect(await res.json()).toEqual({ error: 'not_found' })
+	expect(res.headers()['x-robots-tag']).toBe('noindex')
+})
+
+// Googlebot honours robots.txt for the fetches a page makes while it renders:
+// blocking /api/ left /estacoes (and every data page) on its error state, which
+// Search Console flagged as a soft 404 (#60). Crawlable, but never indexed.
+test('API responses are crawlable but noindex', async ({ request }) => {
+	for (const p of ['/api/stations', '/api/observations', '/api/warnings']) {
+		const res = await request.get(p)
+		expect(res.status(), p).toBe(200)
+		expect(res.headers()['x-robots-tag'], p).toBe('noindex')
+	}
 })
 
 test('robots.txt, sitemap.xml and manifest.json', async ({ request }) => {
 	const robots = await (await request.get('/robots.txt')).text()
-	expect(robots).toMatch(/Disallow: \/api\//)
+	expect(robots).not.toMatch(/Disallow: \/api/)
 	expect(robots).toMatch(/Sitemap: https:\/\/avisos\.pt\/sitemap\.xml/)
 	const sitemap = await (await request.get('/sitemap.xml')).text()
 	expect(sitemap.match(/<loc>https:\/\/avisos\.pt\/distrito\/[^<]+<\/loc>/g)).toHaveLength(25)
