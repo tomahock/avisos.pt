@@ -38,7 +38,7 @@ export default function DistritoPage() {
 }
 
 function District({ code }) {
-	const { warnings, stations, obs, error, updatedAt, retry } = useWarningsData()
+	const { warnings, stations, stationsStatus, obs, obsStatus, error, updatedAt, retry } = useWarningsData()
 	const now = useNow()
 	const area = IPMA_AREAS[code]
 
@@ -53,7 +53,11 @@ function District({ code }) {
 			</Layout>
 		)
 	}
-	if (warnings === null) {
+	// Also wait for the station catalog and readings: the observation strip in
+	// the header and the stations section only exist with them, and inserting
+	// them under content already on screen pushed the page (CLS, #64). Either
+	// failing still shows the page.
+	if (warnings === null || stationsStatus === 'loading' || obsStatus === 'loading') {
 		return (
 			<Layout>
 				<StateLoading />

@@ -54,6 +54,17 @@ const hourIn = (t, tz) =>
 
 // X labels for hourly charts: day name at local midnight, otherwise every
 // 6 h (every 12/24 h on the longer ranges so labels don't collide).
+
+// Heights the chart sections end up with (measured per breakpoint, a bit
+// under so a short result never pulls what follows up), held while their
+// series load — otherwise the sections below jump when the charts land (CLS,
+// #64). Literal class strings: Tailwind can't see built ones.
+const RESERVE = {
+	hourly: 'min-h-[66rem] sm:min-h-[59rem] lg:min-h-[33rem]',
+	rain: 'min-h-[20rem] sm:min-h-[16rem]',
+	daily: 'min-h-[28rem] md:min-h-[26rem] lg:min-h-[14.5rem]',
+}
+
 function hourlyXLabel(hours, tz) {
 	const every = hours <= 48 ? 6 : hours <= 72 ? 12 : 24
 	return (p) => {
@@ -186,7 +197,7 @@ function HourlySection({ id, sets, region }) {
 	}
 
 	return (
-		<section className="mt-8">
+		<section className={`mt-8 ${points === null ? RESERVE.hourly : ''}`}>
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<div>
 					<h2 className="text-lg font-bold text-gray-900">Hora a hora</h2>
@@ -270,7 +281,7 @@ function RainSection({ id, tz }) {
 	const place = tz === 'Atlantic/Azores' ? 'hora dos Açores' : 'hora de Portugal continental'
 
 	return (
-		<section className="mt-8">
+		<section className={`mt-8 ${acc === null ? RESERVE.rain : ''}`}>
 			<div className="flex flex-wrap items-end justify-between gap-3">
 				<div>
 					<h2 className="text-lg font-bold text-gray-900">Chuva acumulada</h2>
@@ -339,7 +350,16 @@ function RainSection({ id, tz }) {
 function DailySection({ id, sets }) {
 	const daily = useStationDaily(id, 30)
 	const [hoverIdx, setHoverIdx] = useState(null)
-	if (!daily || daily.length === 0) return null
+	if (daily === null) {
+		return (
+			<section className={`mt-10 ${RESERVE.daily}`}>
+				<h2 className="text-lg font-bold text-gray-900">Últimos 30 dias</h2>
+				<p className="text-xs text-gray-500">Resumos diários do IPMA, publicados com cerca de 2 dias de atraso</p>
+				<p className="mt-4 text-sm text-gray-500">A carregar…</p>
+			</section>
+		)
+	}
+	if (daily.length === 0) return null
 
 	const pts = daily.map((d) => ({ ...d, t: new Date(`${d.date}T12:00:00`) }))
 	const dayFmt = (t) => t.toLocaleDateString('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' })
@@ -415,7 +435,7 @@ export default function EstacaoPage() {
 	const { slug } = useParams()
 	const navigate = useNavigate()
 	const id = stationIdFromSlug(slug)
-	const { warnings, stations, stationsStatus, obs, obsHour, updatedAt, retry } = useWarningsData()
+	const { warnings, stations, stationsStatus, obs, obsHour, obsStatus, updatedAt, retry } = useWarningsData()
 	const [showThresholds] = useShowThresholds()
 
 	const rows = useMemo(() => stationRows(stations, obs), [stations, obs])
@@ -444,7 +464,9 @@ export default function EstacaoPage() {
 			</Layout>
 		)
 	}
-	if (stationsStatus === 'loading') {
+	// Also wait for the readings: the tiles and «Estações próximas» need them,
+	// and filling them in later pushed the page (CLS, #64).
+	if (stationsStatus === 'loading' || obsStatus === 'loading') {
 		return (
 			<Layout>
 				<StateLoading />

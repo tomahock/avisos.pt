@@ -77,9 +77,16 @@ export default function DistrictHistory({ code }) {
 						</button>
 					</p>
 				) : events === null ? (
-					<p className="text-sm text-gray-500">
-						<i className="fas fa-spinner fa-spin mr-2" aria-hidden />A carregar o histórico…
-					</p>
+					// Same box as the empty state (the usual outcome), so what follows
+					// doesn't jump when the events land (CLS, #64).
+					<div className="rounded-lg border border-gray-200 bg-surface px-4 py-3 text-sm">
+						<p className="m-0 text-gray-500">
+							<i className="fas fa-spinner fa-spin mr-2" aria-hidden />A carregar o histórico…
+						</p>
+						<p className="m-0 mt-1 text-xs" aria-hidden>
+							{'\u00a0'}
+						</p>
+					</div>
 				) : total === 0 ? (
 					<div className="rounded-lg border border-gray-200 bg-surface px-4 py-3 text-sm">
 						<p className="m-0 text-gray-700">

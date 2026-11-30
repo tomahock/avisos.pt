@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { RAIN_STATION_ID } from '../tests/fixtures/data.js'
+
 // CLS (#62): while a page waits for /api/*, the footer must already sit below
 // the fold — otherwise it is painted at the bottom of the screen and the data
 // push it out, a ~0.45 layout shift on phones on every data page.
@@ -34,4 +36,31 @@ test('a metric-matched fallback sits right after Fira Sans', async ({ page }) =>
 		{ weight: '100 599', sizeAdjust: '98.75%', ascentOverride: '94.68%', descentOverride: '26.84%', lineGapOverride: '0%' },
 		{ weight: '600 900', sizeAdjust: '93.23%', ascentOverride: '100.29%', descentOverride: '28.42%', lineGapOverride: '0%' },
 	])
+})
+
+// Station page (#64): while its series load, «Hora a hora», «Chuva acumulada»
+// and «Últimos 30 dias» already take (about) the height they end up with, so
+// the sections below don't jump; never taller, or what follows would be pulled up.
+test('station: chart sections reserve their height while loading @responsive', async ({ page }) => {
+	const gates = []
+	let open = false
+	await page.route(/\/api\/stations\/\d+\/(observations|daily)/, async (route) => {
+		if (!open) await new Promise((r) => gates.push(r))
+		await route.continue()
+	})
+	await page.goto(`/estacao/${RAIN_STATION_ID}-lisboa-chuva-forte-teste`)
+	const names = ['Hora a hora', 'Chuva acumulada', 'Últimos 30 dias']
+	const section = (name) => page.locator('main section').filter({ has: page.getByRole('heading', { level: 2, name, exact: true }) })
+	const heights = async () => Promise.all(names.map(async (n) => (await section(n).boundingBox()).height))
+	await expect(section('Últimos 30 dias')).toBeVisible()
+	const loading = await heights()
+	open = true
+	for (const release of gates) release()
+	await expect(page.locator('main svg').first()).toBeVisible()
+	await expect(section('Últimos 30 dias').locator('svg').first()).toBeVisible()
+	const loaded = await heights()
+	names.forEach((n, i) => {
+		expect(loading[i], `${n}: loading ${loading[i]} vs loaded ${loaded[i]}`).toBeLessThanOrEqual(loaded[i] + 1)
+		expect(loading[i], `${n}: loading ${loading[i]} vs loaded ${loaded[i]}`).toBeGreaterThanOrEqual(loaded[i] * 0.85)
+	})
 })

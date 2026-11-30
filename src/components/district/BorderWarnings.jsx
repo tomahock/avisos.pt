@@ -38,9 +38,16 @@ function Section({ code }) {
 						</button>
 					</p>
 				) : warnings === null ? (
-					<p className="text-sm text-gray-500">
-						<i className="fas fa-spinner fa-spin mr-2" aria-hidden />A carregar os avisos de Espanha…
-					</p>
+					// The shape of the usual result (no Spanish warning) — the zone
+					// names are static — so the page doesn't jump when AEMET lands (CLS, #64).
+					<div className="rounded-lg border border-gray-200 bg-surface px-4 py-3 text-sm">
+						<p className="m-0 text-gray-500">
+							<i className="fas fa-spinner fa-spin mr-2" aria-hidden />A carregar os avisos de Espanha…
+						</p>
+						<p className="m-0 mt-1 text-gray-600">
+							Zonas vigiadas: {groups.map((g) => (g.province ? `${g.name} (${g.province})` : g.name)).join(' · ')}
+						</p>
+					</div>
 				) : (
 					<>
 						{error && (
