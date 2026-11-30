@@ -19,8 +19,10 @@ import MadeiraOccurrences from '../components/district/MadeiraOccurrences.jsx'
 import { IPMA_AREAS, areaCentroid, codeFromSlug } from '../data/ipmaAreas.js'
 import { levelMeta, worstLevelId } from '../data/levels.js'
 import { useNow } from '../hooks/useNow.js'
+import { useMadeiraSrpc } from '../hooks/useMadeiraSrpc.js'
 import { useWarningsData } from '../hooks/useWarningsData.js'
 import { nearestStationWithObs } from '../utils/geo.js'
+import { isMadeiraArea } from '../utils/madeira.js'
 import { usePageTitle } from '../utils/pageTitle.js'
 import { areaWarnings, districtPath, districtSeo, sortWarnings } from '../utils/share.js'
 
@@ -41,6 +43,12 @@ function District({ code }) {
 	const { warnings, stations, stationsStatus, obs, obsStatus, error, updatedAt, retry } = useWarningsData()
 	const now = useNow()
 	const area = IPMA_AREAS[code]
+	// Madeira areas: SRPC's event and occurrences (two requests) are drawn with
+	// the page, not after — the list growing, then the event panel landing
+	// above it, pushed the page twice (CLS, #64). Either failing still shows it.
+	const madeira = isMadeiraArea(code)
+	const srpc = useMadeiraSrpc({ enabled: madeira })
+	const srpcPending = madeira && ['event', 'occurrences'].some((p) => !srpc.loadedAt[p] && !srpc.failed[p])
 
 	const list = useMemo(() => (warnings ? sortWarnings(areaWarnings(warnings, code)) : []), [warnings, code])
 	const seo = districtSeo(code, warnings)
@@ -53,11 +61,11 @@ function District({ code }) {
 			</Layout>
 		)
 	}
-	// Also wait for the station catalog and readings: the observation strip in
-	// the header and the stations section only exist with them, and inserting
-	// them under content already on screen pushed the page (CLS, #64). Either
-	// failing still shows the page.
-	if (warnings === null || stationsStatus === 'loading' || obsStatus === 'loading') {
+	// Also wait for the station catalog and readings (and SRPC, above): the
+	// observation strip in the header and the stations section only exist with
+	// them, and inserting them under content already on screen pushed the page
+	// (CLS, #64). Any of them failing still shows the page.
+	if (warnings === null || stationsStatus === 'loading' || obsStatus === 'loading' || srpcPending) {
 		return (
 			<Layout>
 				<StateLoading />
@@ -126,7 +134,7 @@ function District({ code }) {
 
 				<BorderWarnings code={code} />
 				<DistrictIncidents code={code} />
-				<MadeiraOccurrences code={code} />
+				<MadeiraOccurrences code={code} srpc={srpc} />
 				<DistrictHistory code={code} />
 
 				<p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm">
