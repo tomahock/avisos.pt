@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 
 import MadeiraEventPanel from './MadeiraEventPanel.jsx'
 import { IPMA_AREAS } from '../../data/ipmaAreas.js'
-import { useMadeiraSrpc } from '../../hooks/useMadeiraSrpc.js'
 import { useNow } from '../../hooks/useNow.js'
 import { relativeMinutes } from '../../utils/format.js'
 import { incidentKind } from '../../utils/incidents.js'
@@ -70,9 +69,11 @@ function OccurrenceItem({ o }) {
 // Madeira area pages: what SRPC, IP-RAM (the regional civil protection) has
 // open — the adverse-weather event, if any, and the area's occurrences of the
 // last 24 h. The continental equivalent is DistrictIncidents (ANEPC).
-export default function MadeiraOccurrences({ code }) {
+// `srpc` = useMadeiraSrpc() of the page, which waits for its first answer
+// before drawing (CLS, #64).
+export default function MadeiraOccurrences({ code, srpc }) {
 	const madeira = isMadeiraArea(code)
-	const { event, occurrences, loadedAt, failed } = useMadeiraSrpc({ enabled: madeira })
+	const { event, occurrences, loadedAt, failed } = srpc
 	const now = useNow().getTime()
 	const [expanded, setExpanded] = useState(false)
 
@@ -90,21 +91,6 @@ export default function MadeiraOccurrences({ code }) {
 	}, [list])
 
 	if (!madeira) return null
-	// First load: the section with a line as tall as the empty state, so the
-	// sections below don't jump when SRPC answers (CLS, #64).
-	if (!loadedAt.occurrences && !failed.occurrences) {
-		return (
-			<section id="ocorrencias-srpc" className="mt-10" aria-labelledby="ocorrencias-srpc-titulo">
-				<div className="flex flex-wrap items-baseline justify-between gap-2">
-					<h2 id="ocorrencias-srpc-titulo" className="text-lg font-bold text-gray-900">Ocorrências SRPC-RAM</h2>
-					<span className="text-xs text-gray-500">Proteção Civil da Madeira, últimas 24 h</span>
-				</div>
-				<p className="mt-3 flex items-center gap-2 rounded-lg border border-gray-200 bg-surface px-4 py-3 text-sm text-gray-500">
-					<i className="fas fa-spinner fa-spin" aria-hidden />A carregar as ocorrências…
-				</p>
-			</section>
-		)
-	}
 	const showEvent = srpcFresh(loadedAt.event, failed.event, now) && activeEvent(event)
 	const showList = srpcFresh(loadedAt.occurrences, failed.occurrences, now)
 	if (!showEvent && !showList) return null
