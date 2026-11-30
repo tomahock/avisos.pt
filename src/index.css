@@ -2,6 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Fallback with Fira Sans's metrics (#62). Fira loads with display=optional
+   (a late swap re-wrapped the text — layout shift), so a first slow visit
+   stays on this face: close to Fira's size, and on Linux Liberation Sans
+   instead of the much wider DejaVu (which overflowed the stations table).
+   Widths measured against Arial on Portuguese text: Fira 400/500 = 98.75 %
+   of Arial, Fira 700 (also used for semibold) = 93.23 % of Arial Bold (mixed
+   case — capitals are narrower still, ~85 %, so one size-adjust can't make a
+   swap shift-free; hence optional). Ascender 0.935, descender 0.265, no line
+   gap — overrides divided by size-adjust. Liberation Sans = Arial's metrics. */
+@font-face {
+	font-family: 'Fira Sans Fallback';
+	font-weight: 100 599;
+	src: local('Arial'), local('ArialMT'), local('Helvetica'), local('Liberation Sans');
+	size-adjust: 98.75%;
+	ascent-override: 94.68%;
+	descent-override: 26.84%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: 'Fira Sans Fallback';
+	font-weight: 600 900;
+	src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Bold'), local('Liberation Sans Bold');
+	size-adjust: 93.23%;
+	ascent-override: 100.29%;
+	descent-override: 28.42%;
+	line-gap-override: 0%;
+}
+
 :root {
 	/* Theme tokens (RGB triplets for Tailwind alpha). Dark values under .dark. */
 	--surface: 255 255 255;
