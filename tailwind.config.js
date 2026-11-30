@@ -11,7 +11,7 @@ export default {
 	theme: {
 		extend: {
 			fontFamily: {
-				sans: ['Fira Sans', ...defaultTheme.fontFamily.sans],
+				sans: ['Fira Sans', 'Fira Sans Fallback', ...defaultTheme.fontFamily.sans],
 			},
 			screens: {
 				xs: '420px',
