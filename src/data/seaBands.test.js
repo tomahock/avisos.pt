@@ -17,6 +17,10 @@ const bands = read('sea-bands.geojson')
 const concelhos = [...read('pt-continental.geojson').features, ...read('pt-arquipelagos.geojson').features].filter((f) => f.geometry)
 const band = (code) => bands.features.find((f) => f.properties.code === code)
 const km2 = (g) => (g ? turf.area(g) / 1e6 : 0)
+// Turf union/buffer over the archipelago coasts is CPU-bound and synchronous
+// (MCS takes ~45 s under coverage). Since Vitest 3 the timeout also fails
+// synchronous tests that overrun it, so the 5 s default is not enough.
+const HEAVY_GEOMETRY_TIMEOUT = 120_000
 
 test('one band per sea area, generated with SEA_BAND_KM', () => {
 	expect(bands.bandKm).toBe(SEA_BAND_KM)
@@ -45,7 +49,7 @@ describe.each(SEA_AREAS)('%s', (code) => {
 		// Nothing farther than the band width (+ buffer arc tolerance).
 		const reach = turf.buffer(land, SEA_BAND_KM + 1, { units: 'kilometers' })
 		expect(km2(turf.difference(turf.featureCollection([f, reach])))).toBeLessThan(1)
-	})
+	}, HEAVY_GEOMETRY_TIMEOUT)
 })
 
 test('neighbouring bands do not overlap', () => {

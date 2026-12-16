@@ -130,13 +130,15 @@ describe('es-zones.geojson', () => {
 		beforeAll(() => {
 			ptLand = turf.union(turf.featureCollection(concelhos))
 		})
+		// CPU-bound and synchronous (~7 s under coverage); since Vitest 3 the
+		// timeout also fails synchronous tests, so the 5 s default is not enough.
 		test('no land zone overlaps Portuguese land', () => {
 			const box = turf.bboxPolygon(turf.bbox(ptLand))
 			for (const f of land) {
 				if (!turf.booleanIntersects(box, turf.bboxPolygon(turf.bbox(f)))) continue
 				expect(km2(turf.intersect(turf.featureCollection([f, ptLand]))), f.properties.code).toBeLessThan(0.5)
 			}
-		})
+		}, 60_000)
 	})
 
 	test('Spanish land zones neither overlap nor leave gaps between them', () => {
