@@ -26,8 +26,8 @@ describe('Agitação Marítima (potência das ondas)', () => {
 			'≥ 80',
 			'≥ 150',
 			[
-				['≥ 300', 'maré cheia ≥ 3,5 m'],
-				['≥ 350', 'maré cheia < 3,5 m'],
+				['≥ 300', 'maré cheia ≥\u00a03,5\u00a0m, até 2\u00a0h do pico'],
+				['≥ 350', 'nos restantes casos'],
 			],
 		])
 		expect(south.note).toMatch(/^Costa sul .*Cabo Raso – foz do Tejo.*Cabo Espichel – foz do Sado/)
@@ -35,8 +35,8 @@ describe('Agitação Marítima (potência das ondas)', () => {
 			'≥ 30',
 			'≥ 50',
 			[
-				['≥ 100', 'maré cheia ≥ 3,5 m'],
-				['≥ 120', 'maré cheia < 3,5 m'],
+				['≥ 100', 'maré cheia ≥\u00a03,5\u00a0m, até 2\u00a0h do pico'],
+				['≥ 120', 'nos restantes casos'],
 			],
 		])
 	})
@@ -48,8 +48,8 @@ describe('Agitação Marítima (potência das ondas)', () => {
 			'≥ 80',
 			'≥ 150',
 			[
-				['≥ 300', 'maré cheia ≥ 2,3 m'],
-				['≥ 350', 'maré cheia < 2,3 m'],
+				['≥ 300', 'maré cheia ≥\u00a02,3\u00a0m, até 2\u00a0h do pico'],
+				['≥ 350', 'nos restantes casos'],
 			],
 		])
 		expect(sheltered.note).toBe('Madeira: costa sueste · Porto Santo: costa sul')
@@ -57,8 +57,8 @@ describe('Agitação Marítima (potência das ondas)', () => {
 			'≥ 30',
 			'≥ 50',
 			[
-				['≥ 100', 'maré cheia ≥ 2,3 m'],
-				['≥ 120', 'maré cheia < 2,3 m'],
+				['≥ 100', 'maré cheia ≥\u00a02,3\u00a0m, até 2\u00a0h do pico'],
+				['≥ 120', 'nos restantes casos'],
 			],
 		])
 	})
@@ -70,8 +70,8 @@ describe('Agitação Marítima (potência das ondas)', () => {
 			'≥ 150',
 			'≥ 250',
 			[
-				['≥ 400', 'maré cheia ≥ 1,6 m'],
-				['≥ 450', 'maré cheia < 1,6 m'],
+				['≥ 400', 'maré cheia ≥\u00a01,6\u00a0m, até 2\u00a0h do pico'],
+				['≥ 450', 'nos restantes casos'],
 			],
 		])
 	})
@@ -80,7 +80,7 @@ describe('Agitação Marítima (potência das ondas)', () => {
 		for (const r of CRITERIA_REGIONS) {
 			const t = sea(r.key)
 			expect(t.formula).toMatch(/Hs² × T \/ 2/)
-			expect(t.footnotes.join(' ')).toMatch(/2 horas antes e depois do pico de maré cheia/)
+			expect(t.footnotes.join(' ')).toMatch(/entre 2 horas antes e 2 horas depois do pico da maré cheia; fora disso, aplica-se o mais alto/)
 		}
 	})
 

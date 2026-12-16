@@ -74,14 +74,15 @@ const COLD = {
 	temperature: 'min',
 }
 
-// [yellow, orange, red at high tide ≥ tide, red otherwise] in kW/m.
+// [yellow, orange, red at high tide ≥ tide within 2 h of its peak, red
+// otherwise — lower tide or outside that window] in kW/m.
 function seaRow(note, [yellow, orange, redHigh, redLow], tide) {
 	return {
 		yellow: `≥ ${yellow}`,
 		orange: `≥ ${orange}`,
 		red: [
-			{ value: `≥ ${redHigh}`, when: `maré cheia ≥ ${tide} m` },
-			{ value: `≥ ${redLow}`, when: `maré cheia < ${tide} m` },
+			{ value: `≥ ${redHigh}`, when: `maré cheia ≥\u00a0${tide}\u00a0m, até 2\u00a0h do pico` }, // no-break: «≥ 3,5 m», «2 h»
+			{ value: `≥ ${redLow}`, when: 'nos restantes casos' },
 		],
 		unit: 'kW/m',
 		...(note && { note }),
@@ -96,7 +97,7 @@ function sea(rows, tide) {
 		formula:
 			'Potência = Hs² × T / 2, com Hs a altura significativa (m) e T o período de pico (s). Ex.: ondas de 4 m com período de 10 s → 80 kW/m.',
 		footnotes: [
-			`O limiar vermelho mais baixo aplica-se com maré cheia ≥ ${tide} m, no período compreendido entre 2 horas antes e depois do pico de maré cheia.`,
+			`O limiar vermelho mais baixo só se aplica com maré cheia ≥ ${tide} m e entre 2 horas antes e 2 horas depois do pico da maré cheia; fora disso, aplica-se o mais alto.`,
 			'Os textos dos avisos indicam a direção, a altura significativa e o período de pico das ondas; os laranja e vermelho indicam também a altura máxima prevista.',
 		],
 	}
