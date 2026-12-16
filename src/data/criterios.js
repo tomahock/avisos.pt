@@ -6,12 +6,19 @@
 // Values are kept as IPMA writes them (strings like "70 a 90", "> 130", or
 // the odd descending range "3 a 1" for minimum temperatures) — don't turn
 // them into numbers, the source isn't consistent enough for that.
-// Each threshold row is { yellow, orange, red, unit, note? }.
+// Each threshold row is { yellow, orange, red, unit, note? }. A level can
+// also be a list of { value, when } — Agitação Marítima's red depends on the
+// height of the high tide.
 
 export const CRITERIA_SOURCE_URL =
 	'https://www.ipma.pt/pt/enciclopedia/otempo/sam/index.html?page=criterios.xml'
 export const CRITERIA_GUIDE_URL = 'https://www.ipma.pt/pt/enciclopedia/otempo/sam/index.html'
-export const CRITERIA_CONSULTED_AT = '2026-11-09'
+export const CRITERIA_CONSULTED_AT = '2026-12-16'
+
+// Agitação Marítima: since 2026-12-17 IPMA uses the wave power, not the
+// significant height (#70). Thresholds are images in the news item below.
+export const SEA_CRITERIA_NEWS_URL =
+	'https://www.ipma.pt/pt/media/noticias/news.detail.jsp?y=2026&f=Criterios_avisos_agitacao_maritima.html'
 
 // What each colour means, per IPMA's usage guide.
 export const LEVEL_MEANING = {
@@ -67,6 +74,34 @@ const COLD = {
 	temperature: 'min',
 }
 
+// [yellow, orange, red at high tide ≥ tide, red otherwise] in kW/m.
+function seaRow(note, [yellow, orange, redHigh, redLow], tide) {
+	return {
+		yellow: `≥ ${yellow}`,
+		orange: `≥ ${orange}`,
+		red: [
+			{ value: `≥ ${redHigh}`, when: `maré cheia ≥ ${tide} m` },
+			{ value: `≥ ${redLow}`, when: `maré cheia < ${tide} m` },
+		],
+		unit: 'kW/m',
+		...(note && { note }),
+	}
+}
+
+function sea(rows, tide) {
+	return {
+		type: 'Agitação Marítima',
+		parameter: 'Potência das ondas (altura significativa e período de pico)',
+		rows,
+		formula:
+			'Potência = Hs² × T / 2, com Hs a altura significativa (m) e T o período de pico (s). Ex.: ondas de 4 m com período de 10 s → 80 kW/m.',
+		footnotes: [
+			`O limiar vermelho mais baixo aplica-se com maré cheia ≥ ${tide} m, no período compreendido entre 2 horas antes e depois do pico de maré cheia.`,
+			'Os textos dos avisos indicam a direção, a altura significativa e o período de pico das ondas; os laranja e vermelho indicam também a altura máxima prevista.',
+		],
+	}
+}
+
 const RAIN_1H = { yellow: '10 a 20', orange: '21 a 40', red: '> 40', unit: 'mm/1h', note: 'Milímetros numa hora' }
 
 export const CRITERIA_REGIONS = [
@@ -97,14 +132,13 @@ export const CRITERIA_REGIONS = [
 			FOG,
 			HEAT,
 			COLD,
-			{
-				type: 'Agitação Marítima',
-				parameter: 'Altura significativa das ondas',
-				rows: [
-					{ yellow: '4 a 5', orange: '5 a 7', red: '> 7', unit: 'm' },
-					{ yellow: '2 a 3', orange: '3 a 5', red: '> 5', unit: 'm', note: 'Com ondulação de sueste na costa sul do Algarve' },
+			sea(
+				[
+					seaRow('Costa ocidental', [80, 150, 300, 350], '3,5'),
+					seaRow('Costa sul (inclui os troços Cabo Raso – foz do Tejo e Cabo Espichel – foz do Sado)', [30, 50, 100, 120], '3,5'),
 				],
-			},
+				'3,5'
+			),
 		],
 		// [name, min yellow/orange/red, max yellow/orange/red]
 		temperatures: [
@@ -155,11 +189,13 @@ export const CRITERIA_REGIONS = [
 			FOG,
 			HEAT,
 			COLD,
-			{
-				type: 'Agitação Marítima',
-				parameter: 'Altura significativa das ondas',
-				rows: [{ yellow: '4 a 5', orange: '5 a 7', red: '> 7', unit: 'm' }],
-			},
+			sea(
+				[
+					seaRow('Madeira: costa norte e costa sudoeste · Porto Santo: costa norte', [80, 150, 300, 350], '2,3'),
+					seaRow('Madeira: costa sueste · Porto Santo: costa sul', [30, 50, 100, 120], '2,3'),
+				],
+				'2,3'
+			),
 		],
 		temperatures: [
 			['Costa Norte', ['7 a 8', '5 a 6', '< 5'], ['24 a 26', '27 a 30', '> 30']],
@@ -195,11 +231,7 @@ export const CRITERIA_REGIONS = [
 			FOG,
 			HEAT,
 			COLD,
-			{
-				type: 'Agitação Marítima',
-				parameter: 'Altura significativa das ondas',
-				rows: [{ yellow: '6 a 7', orange: '7 a 9', red: '> 9', unit: 'm' }],
-			},
+			sea([seaRow(null, [150, 250, 400, 450], '1,6')], '1,6'),
 		],
 		temperatures: [
 			['Grupo Oriental', ['8 a 5', '4 a 0', '< 0'], ['28 a 29', '30 a 31', '> 31']],
