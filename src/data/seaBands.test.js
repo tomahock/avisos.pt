@@ -4,6 +4,7 @@
 // neighbours, and touches its own area's coast.
 
 import { readFileSync } from 'node:fs'
+import { setImmediate } from 'node:timers'
 
 import * as turf from '@turf/turf'
 import { describe, expect, test } from 'vitest'
@@ -21,6 +22,10 @@ const km2 = (g) => (g ? turf.area(g) / 1e6 : 0)
 // (MCS takes ~45 s under coverage). Since Vitest 3 the timeout also fails
 // synchronous tests that overrun it, so the 5 s default is not enough.
 const HEAVY_GEOMETRY_TIMEOUT = 120_000
+// Back-to-back synchronous tests starve the worker's event loop, and Vitest's
+// RPC to the main process gives up after 60 s ("Timeout calling
+// onTaskUpdate"). Yielding between the heavy steps lets it answer.
+const yieldToEventLoop = () => new Promise((resolve) => setImmediate(resolve))
 
 test('one band per sea area, generated with SEA_BAND_KM', () => {
 	expect(bands.bandKm).toBe(SEA_BAND_KM)
@@ -41,13 +46,18 @@ describe.each(SEA_AREAS)('%s', (code) => {
 		expect(turf.booleanValid(f)).toBe(true)
 		expect(km2(f)).toBeGreaterThan(100)
 	})
-	test('hugs its own coast and stays off its land', () => {
+	test('hugs its own coast and stays off its land', async () => {
+		await yieldToEventLoop()
 		const land = own.length === 1 ? own[0] : turf.union(turf.featureCollection(own))
+		await yieldToEventLoop()
 		expect(turf.booleanIntersects(f, turf.buffer(land, 1, { units: 'kilometers' }))).toBe(true)
+		await yieldToEventLoop()
 		// Overlap with land: only simplification noise (<1% of the band).
 		expect(km2(turf.intersect(turf.featureCollection([f, land])))).toBeLessThan(km2(f) * 0.01)
+		await yieldToEventLoop()
 		// Nothing farther than the band width (+ buffer arc tolerance).
 		const reach = turf.buffer(land, SEA_BAND_KM + 1, { units: 'kilometers' })
+		await yieldToEventLoop()
 		expect(km2(turf.difference(turf.featureCollection([f, reach])))).toBeLessThan(1)
 	}, HEAVY_GEOMETRY_TIMEOUT)
 })
