@@ -50,13 +50,17 @@ describe.each(SEA_AREAS)('%s', (code) => {
 		await yieldToEventLoop()
 		const land = own.length === 1 ? own[0] : turf.union(turf.featureCollection(own))
 		await yieldToEventLoop()
-		expect(turf.booleanIntersects(f, turf.buffer(land, 1, { units: 'kilometers' }))).toBe(true)
+		const near = turf.buffer(land, 1, { units: 'kilometers' })
+		expect(turf.booleanIntersects(f, near)).toBe(true)
 		await yieldToEventLoop()
 		// Overlap with land: only simplification noise (<1% of the band).
 		expect(km2(turf.intersect(turf.featureCollection([f, land])))).toBeLessThan(km2(f) * 0.01)
 		await yieldToEventLoop()
-		// Nothing farther than the band width (+ buffer arc tolerance).
-		const reach = turf.buffer(land, SEA_BAND_KM + 1, { units: 'kilometers' })
+		// Nothing farther than the band width (+ buffer arc tolerance). Grown
+		// from the 1 km buffer — same shape as buffering the coast by 21 km in
+		// one go, which took ~1.1 GB of heap on MCS and ran the CI worker out
+		// of memory (#70); this takes ~250 MB.
+		const reach = turf.buffer(near, SEA_BAND_KM, { units: 'kilometers' })
 		await yieldToEventLoop()
 		expect(km2(turf.difference(turf.featureCollection([f, reach])))).toBeLessThan(1)
 	}, HEAVY_GEOMETRY_TIMEOUT)
