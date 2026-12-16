@@ -8,6 +8,7 @@ import {
 	CRITERIA_REGIONS,
 	CRITERIA_SOURCE_URL,
 	LEVEL_MEANING,
+	SEA_CRITERIA_NEWS_URL,
 	SNOW_IMPACTS,
 	THUNDER_PHENOMENA,
 } from '../data/criterios.js'
@@ -88,6 +89,14 @@ function ScaleHeader() {
 	)
 }
 
+// A level is a string, or a list of { value, when } (Agitação Marítima's red
+// depends on the tide) — stacked in the same cell.
+function cellTitle(label, cell, unit) {
+	return Array.isArray(cell)
+		? `${label}: ${cell.map((c) => `${c.value} ${unit} (${c.when})`).join(' ou ')}`
+		: `${label}: ${cell} ${unit}`
+}
+
 function ThresholdRow({ row }) {
 	return (
 		<div>
@@ -97,11 +106,22 @@ function ThresholdRow({ row }) {
 					<div
 						key={id}
 						className={`rounded-md px-2 py-2 text-center ${LEVELS[id].chip}`}
-						title={`${LEVELS[id].label}: ${row[id]} ${row.unit}`}
+						title={cellTitle(LEVELS[id].label, row[id], row.unit)}
 					>
-						<span className="block text-base font-bold tabular-nums leading-tight whitespace-nowrap">
-							{row[id]}
-						</span>
+						{Array.isArray(row[id]) ? (
+							row[id].map((c, i) => (
+								<span key={i} className={`block ${i ? 'mt-1' : ''}`}>
+									<span className="block text-base font-bold tabular-nums leading-tight whitespace-nowrap">
+										{c.value}
+									</span>
+									<span className="block text-[11px] leading-tight">{c.when}</span>
+								</span>
+							))
+						) : (
+							<span className="block text-base font-bold tabular-nums leading-tight whitespace-nowrap">
+								{row[id]}
+							</span>
+						)}
 						<span className="block text-[11px] opacity-80">{row.unit}</span>
 					</div>
 				))}
@@ -153,6 +173,13 @@ function TypeCard({ item }) {
 					))}
 				</>
 			)}
+
+			{item.formula && <p className="text-xs text-gray-600 leading-snug m-0">{item.formula}</p>}
+			{item.footnotes?.map((f) => (
+				<p key={f} className="text-xs text-gray-500 leading-snug m-0">
+					{f}
+				</p>
+			))}
 
 			{item.type === 'Neve' && (
 				<details className="group text-sm">
@@ -312,7 +339,11 @@ export default function CriteriosPage() {
 						<a href={CRITERIA_GUIDE_URL} className="underline" target="_blank" rel="noreferrer">
 							Guia de utilização
 						</a>
-						, consultados a {formatConsulted(CRITERIA_CONSULTED_AT)}. Em caso de diferença,
+						, consultados a {formatConsulted(CRITERIA_CONSULTED_AT)}; agitação marítima segundo a{' '}
+						<a href={SEA_CRITERIA_NEWS_URL} className="underline" target="_blank" rel="noreferrer">
+							revisão em vigor desde 17 de dezembro de 2026
+						</a>
+						. Em caso de diferença,
 						prevalece a informação do IPMA.
 					</p>
 				</aside>
