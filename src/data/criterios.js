@@ -109,6 +109,8 @@ export const CRITERIA_REGIONS = [
 	{
 		key: 'continente',
 		title: 'Portugal Continental',
+		of: 'de Portugal Continental',
+		scope: '18 distritos',
 		short: 'Continente',
 		areaLabel: 'Distrito',
 		types: [
@@ -166,6 +168,8 @@ export const CRITERIA_REGIONS = [
 	{
 		key: 'madeira',
 		title: 'Arquipélago da Madeira',
+		of: 'do Arquipélago da Madeira',
+		scope: '4 regiões',
 		short: 'Madeira',
 		areaLabel: 'Região',
 		types: [
@@ -208,6 +212,8 @@ export const CRITERIA_REGIONS = [
 	{
 		key: 'acores',
 		title: 'Arquipélago dos Açores',
+		of: 'do Arquipélago dos Açores',
+		scope: '3 grupos de ilhas',
 		short: 'Açores',
 		areaLabel: 'Grupo',
 		types: [

@@ -201,15 +201,16 @@ describe('/cronologia', () => {
 })
 
 describe('/criterios', () => {
-	test('region tabs switch the thresholds and are linkable', async () => {
+	// Region links since #73 (was a tablist); details in criterios.test.jsx.
+	test('region picker switches the thresholds and is linkable', async () => {
 		mockApi()
 		const { user, currentUrl } = renderRoute('/criterios')
 		await screen.findByRole('heading', { level: 1 })
-		const tabs = screen.getAllByRole('tab')
-		expect(tabs.length).toBeGreaterThanOrEqual(3)
-		await user.click(tabs[1])
+		const links = within(screen.getByRole('navigation', { name: 'Região dos critérios' })).getAllByRole('link')
+		expect(links).toHaveLength(3)
+		await user.click(links[1])
 		expect(currentUrl()).toMatch(/^\/criterios\?regiao=/)
-		expect(tabs[1]).toHaveAttribute('aria-selected', 'true')
+		expect(links[1]).toHaveAttribute('aria-current', 'true')
 	})
 })
 

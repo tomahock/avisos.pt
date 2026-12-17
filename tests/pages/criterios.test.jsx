@@ -2,7 +2,7 @@
 // (#70): two red thresholds depending on the tide, the formula and footnotes.
 
 import { screen, within } from '@testing-library/react'
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
 import { mockApi } from '../helpers/api.js'
 import { renderRoute } from '../helpers/render.jsx'
@@ -38,4 +38,46 @@ test('Açores: 150 / 250 / 400–450 kW/m, tide 1,6 m', async () => {
 	expect(within(card).getByText('≥ 450')).toBeInTheDocument()
 	expect(within(card).getByText('nos restantes casos')).toBeInTheDocument()
 	expect(within(card).getByText('maré cheia ≥ 1,6 m, até 2 h do pico')).toBeInTheDocument()
+})
+
+// Region picker (#73): a visible, labelled set of links — not the old small
+// tablist nobody noticed. Links keep `?regiao=` shareable.
+describe('region picker', () => {
+	const picker = () => screen.getByRole('navigation', { name: 'Região dos critérios' })
+	const option = (name) => within(picker()).getByRole('link', { name: new RegExp(`^${name}`) })
+
+	test('three labelled links, Continente current by default', async () => {
+		mockApi()
+		renderRoute('/criterios')
+		await seaCard()
+		expect(screen.queryByRole('tablist')).toBeNull()
+		expect(within(picker()).getAllByRole('link')).toHaveLength(3)
+		expect(option('Continente')).toHaveAttribute('href', '/criterios')
+		expect(option('Madeira')).toHaveAttribute('href', '/criterios?regiao=madeira')
+		expect(option('Açores')).toHaveAttribute('href', '/criterios?regiao=acores')
+		expect(option('Continente')).toHaveAttribute('aria-current', 'true')
+		expect(option('Madeira')).not.toHaveAttribute('aria-current')
+		// What each option covers is part of its name, not only colour.
+		expect(option('Madeira')).toHaveAccessibleName(/4 regiões/)
+		expect(screen.getByRole('status')).toHaveTextContent('A mostrar os critérios de Portugal Continental')
+	})
+
+	test('choosing Madeira moves the current option, the URL and the cards', async () => {
+		mockApi()
+		const { user, currentUrl } = renderRoute('/criterios')
+		await seaCard()
+		await user.click(option('Madeira'))
+		expect(currentUrl()).toBe('/criterios?regiao=madeira')
+		expect(option('Madeira')).toHaveAttribute('aria-current', 'true')
+		expect(option('Continente')).not.toHaveAttribute('aria-current')
+		expect(screen.getByRole('status')).toHaveTextContent('A mostrar os critérios do Arquipélago da Madeira')
+		expect(within(await seaCard()).getByText('Madeira: costa sueste · Porto Santo: costa sul')).toBeInTheDocument()
+	})
+
+	test('?regiao=continente (used by the station pages) marks Continente', async () => {
+		mockApi()
+		renderRoute('/criterios?regiao=continente')
+		await seaCard()
+		expect(option('Continente')).toHaveAttribute('aria-current', 'true')
+	})
 })
