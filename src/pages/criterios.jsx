@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import Layout from '../layouts/index.jsx'
 import TypeIcon from '../components/warnings/TypeIcon.jsx'
@@ -52,27 +52,41 @@ function LevelMeaning() {
 	)
 }
 
-function RegionTabs({ selected, onSelect }) {
+// Big labelled links rather than a small segmented control: the islands'
+// criteria were easy to miss (#73). Links keep `?regiao=` shareable; the
+// current one is marked by a check and `aria-current`, not only by colour.
+function RegionPicker({ selected }) {
 	return (
-		<div className="flex gap-1 p-1 bg-gray-100 rounded-lg w-fit max-w-full overflow-x-auto" role="tablist">
-			{CRITERIA_REGIONS.map((r) => {
-				const active = r.key === selected
-				return (
-					<button
-						key={r.key}
-						type="button"
-						role="tab"
-						aria-selected={active}
-						onClick={() => onSelect(r.key)}
-						className={`shrink-0 px-4 py-1.5 rounded-md text-sm font-semibold transition ${
-							active ? 'bg-surface text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'
-						}`}
-					>
-						{r.short}
-					</button>
-				)
-			})}
-		</div>
+		<nav aria-label="Região dos critérios" className="mt-3">
+			<ul className="list-none m-0 p-0 grid grid-cols-3 gap-2 max-w-2xl">
+				{CRITERIA_REGIONS.map((r, i) => {
+					const active = r.key === selected
+					return (
+						<li key={r.key}>
+							<Link
+								to={i === 0 ? '/criterios' : `/criterios?regiao=${r.key}`}
+								replace
+								aria-current={active ? 'true' : undefined}
+								className={`flex h-full min-h-[3.5rem] flex-col justify-center rounded-lg border-2 px-3 py-2 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
+									active
+										? 'border-gray-900 bg-gray-900 text-gray-50 shadow-sm'
+										: 'border-gray-300 bg-surface text-gray-900 hover:border-gray-500 hover:bg-gray-50'
+								}`}
+							>
+								<span className="flex items-center gap-1.5 text-sm sm:text-base font-bold leading-tight">
+									{active && <i className="fas fa-check text-xs" aria-hidden />}
+									{r.short}
+								</span>
+								<span className="sr-only">, </span>
+								<span className={`text-xs leading-tight mt-0.5 ${active ? 'text-gray-200' : 'text-gray-600'}`}>
+									{r.scope}
+								</span>
+							</Link>
+						</li>
+					)
+				})}
+			</ul>
+		</nav>
 	)
 }
 
@@ -273,11 +287,9 @@ export default function CriteriosPage() {
 		description: PAGE_META['/criterios'].description,
 	})
 
-	const [searchParams, setSearchParams] = useSearchParams()
+	const [searchParams] = useSearchParams()
 	const region =
 		CRITERIA_REGIONS.find((r) => r.key === searchParams.get('regiao')) ?? CRITERIA_REGIONS[0]
-	const select = (key) =>
-		setSearchParams(key === CRITERIA_REGIONS[0].key ? {} : { regiao: key }, { replace: true })
 
 	const cards = region.types.filter((t) => !t.temperature)
 
@@ -299,14 +311,17 @@ export default function CriteriosPage() {
 
 				<LevelMeaning />
 
-				<section className="mt-10">
-					<div className="flex flex-wrap items-end justify-between gap-3">
-						<div>
-							<h2 className="text-lg font-bold text-gray-900">Limiares por tipo de aviso</h2>
-							<p className="text-sm text-gray-500">{region.title}</p>
-						</div>
-						<RegionTabs selected={region.key} onSelect={select} />
-					</div>
+				<section className="mt-10" aria-labelledby="limiares">
+					<h2 id="limiares" className="text-lg font-bold text-gray-900">
+						Limiares por tipo de aviso
+					</h2>
+					<p className="mt-1 text-sm text-gray-600">
+						Os limiares são diferentes no Continente, na Madeira e nos Açores. Escolha a região:
+					</p>
+					<RegionPicker selected={region.key} />
+					<p role="status" className="mt-4 text-sm font-semibold text-gray-900">
+						A mostrar os critérios {region.of}
+					</p>
 
 					<div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
 						{cards.map((item) => (
