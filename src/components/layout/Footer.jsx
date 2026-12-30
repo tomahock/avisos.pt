@@ -52,7 +52,7 @@ export default function Footer() {
 				</div>
 			</div>
 
-			<p className="mt-4 m-0 text-gray-400">
+			<p className="mt-4 m-0">
 				© 2021–2026 Baseado no <A href="https://avisos.pt">Avisos.pt</A>, por <A href="https://github.com/tomahock">Tomahock</A>{' '}
 				(<A href={REPO}>github.com/tomahock/avisos.pt</A>) · com a <A href="https://vost.pt">VOST Portugal</A> ·{' '}
 				<A href="https://vost.pt/avisos-meteorologicos/">Saber mais</A>
