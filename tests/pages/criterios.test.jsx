@@ -81,3 +81,25 @@ describe('region picker', () => {
 		expect(option('Continente')).toHaveAttribute('aria-current', 'true')
 	})
 })
+
+describe('accessibility (#71)', () => {
+	test('temperature table scroll container is a keyboard-focusable named region', async () => {
+		mockApi()
+		renderRoute('/criterios')
+		await seaCard()
+		const region = screen.getByRole('region', { name: 'Tempo Frio e Tempo Quente por distrito' })
+		expect(region).toHaveAttribute('tabindex', '0')
+		expect(within(region).getByRole('table')).toBeInTheDocument()
+	})
+
+	test('scale headers and threshold units avoid low-contrast classes', async () => {
+		mockApi()
+		renderRoute('/criterios')
+		const card = await seaCard()
+		const scaleHeader = within(card).getByText('Amarelo').closest('div')
+		expect(scaleHeader).not.toHaveClass('text-gray-400')
+		for (const unit of within(card).getAllByText('kW/m')) {
+			expect(unit).not.toHaveClass('opacity-80')
+		}
+	})
+})

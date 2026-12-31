@@ -20,7 +20,7 @@ export const LEVELS = {
 		priority: 2,
 		label: 'Laranja',
 		bar: 'bg-orange-500',
-		chip: 'bg-orange-500 text-white',
+		chip: 'bg-orange-500 text-slate-900', // fixed ink: gray-* flips in dark mode; white fails 4.5:1
 		border: 'border-orange-500',
 		text: 'text-orange-700 dark:text-orange-400',
 		fill: '#f97316',

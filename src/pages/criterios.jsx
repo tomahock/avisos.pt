@@ -92,7 +92,7 @@ function RegionPicker({ selected }) {
 
 function ScaleHeader() {
 	return (
-		<div className="grid grid-cols-3 gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+		<div className="grid grid-cols-3 gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-500">
 			{LEVEL_IDS.map((id) => (
 				<span key={id} className="flex items-center gap-1">
 					<span className={`w-2 h-2 rounded-full ${LEVELS[id].bar}`} aria-hidden />
@@ -136,7 +136,7 @@ function ThresholdRow({ row }) {
 								{row[id]}
 							</span>
 						)}
-						<span className="block text-[11px] opacity-80">{row.unit}</span>
+						<span className="block text-[11px]">{row.unit}</span>
 					</div>
 				))}
 			</div>
@@ -224,7 +224,12 @@ function TemperatureTable({ region }) {
 					dependem do clima habitual de cada {region.areaLabel.toLowerCase()}.
 				</p>
 			</header>
-			<div className="overflow-x-auto">
+			<div
+				className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-600"
+				tabIndex={0}
+				role="region"
+				aria-label={`Tempo Frio e Tempo Quente por ${region.areaLabel.toLowerCase()}`}
+			>
 				<table className="w-full text-sm border-collapse">
 					<thead>
 						<tr className="text-xs text-gray-600">

@@ -112,6 +112,32 @@ describe('levels', () => {
 		expect(worstLevelId([])).toBeNull()
 		expect(levelMeta('purple')).toBe(LEVELS.green)
 	})
+	test('active level chips keep >= 4.5:1 contrast with fixed ink (#71)', () => {
+		const hex = {
+			'bg-red-600': '#dc2626',
+			'bg-orange-500': '#f97316',
+			'bg-yellow-400': '#facc15',
+			'text-white': '#ffffff',
+			'text-slate-900': '#0f172a',
+		}
+		const lum = (h) => {
+			const [r, g, b] = h.match(/[0-9a-f]{2}/gi).map((x) => {
+				const c = parseInt(x, 16) / 255
+				return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+			})
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b
+		}
+		const contrast = (a, b) => {
+			const [l1, l2] = [lum(a), lum(b)]
+			return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+		}
+		for (const id of ['yellow', 'orange', 'red']) {
+			const [bg, fg] = LEVELS[id].chip.split(/\s+/)
+			expect(hex[bg]).toBeTruthy()
+			expect(hex[fg]).toBeTruthy()
+			expect(contrast(hex[bg], hex[fg])).toBeGreaterThanOrEqual(4.5)
+		}
+	})
 })
 
 describe('warning types', () => {
