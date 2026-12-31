@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import Layout from '../layouts/index.jsx'
 import StateError from '../components/warnings/StateError.jsx'
 import StateLoading from '../components/warnings/StateLoading.jsx'
+import MapLegend from '../components/map/MapLegend.jsx'
 import MapPeriodPicker from '../components/map/MapPeriodPicker.jsx'
 import WarningsMap from '../components/map/WarningsMap.jsx'
 import { fetchJson } from '../utils/fetchJson.js'
@@ -234,8 +235,8 @@ export default function MapPage() {
 						zoom={continental.zoom}
 						bounds={continental.bounds}
 						height={continental.heightClass}
-						showLegend
 					/>
+					<MapLegend showSpain={!!spain} />
 				</RegionCard>
 			</div>
 

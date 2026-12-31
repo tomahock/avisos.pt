@@ -15,7 +15,6 @@ import {
 } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 
-import MapLegend from './MapLegend.jsx'
 import { areaAnchors } from './anchors.js'
 import { IPMA_AREAS, codeFromContinentalName } from '../../data/ipmaAreas.js'
 import { codeForFeature } from '../../data/islandConcelhos.js'
@@ -480,7 +479,6 @@ export default function WarningsMap({
 	zoom,
 	bounds,
 	height = 'h-[75vh] min-h-[500px]',
-	showLegend = true,
 	stationsChecked = false,
 	emptyText = 'Sem avisos em vigor.',
 	// Sea bands of this map's region (FeatureCollection with properties.code), or null.
@@ -571,7 +569,6 @@ export default function WarningsMap({
 					</LayersControl.Overlay>
 				</LayersControl>
 			</MapContainer>
-			{showLegend && <MapLegend showSpain={!!spain} />}
 		</div>
 	)
 }
