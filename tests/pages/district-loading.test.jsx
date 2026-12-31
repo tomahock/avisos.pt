@@ -69,24 +69,15 @@ test('AEMET pending → the border section already has the shape of its usual re
 	expect(await within(section).findAllByRole('group')).not.toHaveLength(0)
 })
 
-// Madeira (#64, measured in production): the occurrences list growing out of
-// a loading line, then the event panel (a separate request) landing above it,
-// pushed the page twice (0.25 on desktop). The page waits for both parts.
-for (const part of ['/api/madeira/event', '/api/madeira/occurrences']) {
-	test(`${part} pending → a Madeira area page is still the loading state`, async () => {
-		const { release } = holding(part)
-		renderRoute('/distrito/madeira-costa-sul')
-		await screen.findByText('A procurar avisos ativos…')
+// The SRPC, IP-RAM feed was removed (#76): Madeira pages have no occurrences.
+for (const path of ['/', '/distrito/madeira-costa-sul', '/mapa']) {
+	test(`${path} neither asks for nor credits Madeira civil-protection data`, async () => {
+		const { calls } = mockApi({ now: NOW })
+		renderRoute(path)
+		expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
 		await settle()
-		expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
-		await release()
-		expect(await screen.findByRole('heading', { level: 2, name: 'Ocorrências SRPC-RAM' })).toBeInTheDocument()
+		expect(calls).toContain('/api/warnings')
+		expect(calls.filter((u) => u.startsWith('/api/madeira'))).toEqual([])
+		expect(screen.queryByText(/SRPC/)).not.toBeInTheDocument()
 	})
 }
-
-test('SRPC down → the Madeira page still shows, without the section', async () => {
-	mockApi({ now: NOW, overrides: { '/api/madeira/event': 502, '/api/madeira/occurrences': 502 } })
-	renderRoute('/distrito/madeira-costa-sul')
-	expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
-	expect(screen.queryByRole('heading', { level: 2, name: 'Ocorrências SRPC-RAM' })).not.toBeInTheDocument()
-})

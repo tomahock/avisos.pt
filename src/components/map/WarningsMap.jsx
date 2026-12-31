@@ -483,8 +483,6 @@ export default function WarningsMap({
 	showLegend = true,
 	stationsChecked = false,
 	emptyText = 'Sem avisos em vigor.',
-	// Extra <LayersControl.Overlay> entries for this map (e.g. Madeira's SRPC occurrences).
-	overlays = null,
 	// Sea bands of this map's region (FeatureCollection with properties.code), or null.
 	seaBands = null,
 	// Spain layer (continental map only): { zones: es-zones FeatureCollection,
@@ -571,7 +569,6 @@ export default function WarningsMap({
 							))}
 						</LayerGroup>
 					</LayersControl.Overlay>
-					{overlays}
 				</LayersControl>
 			</MapContainer>
 			{showLegend && <MapLegend showSpain={!!spain} />}
