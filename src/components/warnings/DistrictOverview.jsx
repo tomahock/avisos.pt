@@ -6,7 +6,6 @@ import {
 	areaChip,
 } from '../../data/ipmaAreas.js'
 import { levelMeta, worstLevelId } from '../../data/levels.js'
-import MadeiraEventBanner from './MadeiraEventBanner.jsx'
 
 function Chip({ code, warningsByArea }) {
 	const list = warningsByArea.get(code)
@@ -38,7 +37,7 @@ function Chip({ code, warningsByArea }) {
 	)
 }
 
-function Section({ title, codes, warningsByArea, cols, children }) {
+function Section({ title, codes, warningsByArea, cols }) {
 	return (
 		<div>
 			<h3 className="text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">
@@ -49,7 +48,6 @@ function Section({ title, codes, warningsByArea, cols, children }) {
 					<Chip key={code} code={code} warningsByArea={warningsByArea} />
 				))}
 			</div>
-			{children}
 		</div>
 	)
 }
@@ -74,9 +72,7 @@ export default function DistrictOverview({ warningsByArea }) {
 				codes={MADEIRA_CODES}
 				warningsByArea={warningsByArea}
 				cols="grid-cols-2 sm:grid-cols-4"
-			>
-				<MadeiraEventBanner className="mt-2" />
-			</Section>
+			/>
 		</section>
 	)
 }

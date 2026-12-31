@@ -178,11 +178,11 @@ export default function DistrictStations({ code, name, catalog, obs, warnings, n
 							/>
 							<span className="w-[5.75rem] shrink-0 text-right">
 								<span className="block text-lg font-semibold leading-tight text-gray-900 tabular-nums">{bigValue(r) ?? '—'}</span>
-								{[extremes(r.id), rainNote(r.id)].some(Boolean) && (
-									<span className="block text-[11px] leading-tight text-gray-500 tabular-nums">
-										{[extremes(r.id), rainNote(r.id)].filter(Boolean).join(' · ')}
-									</span>
-								)}
+								{/* Always there (a no-break space when empty): the 24 h series lands
+								    after the cards and would otherwise grow each one (CLS, #64). */}
+								<span data-extremes className="block text-[11px] leading-tight text-gray-500 tabular-nums">
+									{[extremes(r.id), rainNote(r.id)].filter(Boolean).join(' · ') || '\u00a0'}
+								</span>
 							</span>
 						</Link>
 					</li>

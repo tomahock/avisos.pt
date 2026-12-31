@@ -245,8 +245,15 @@ export async function onRequest(context) {
 	if (isApi || /\.[a-z0-9]+$/i.test(url.pathname)) {
 		const res = await next()
 		const html = (res.headers.get('content-type') ?? '').includes('text/html')
+		if (isApi) {
+			// robots.txt lets crawlers fetch /api/ (Googlebot needs it to render the
+			// pages, #60); this keeps the JSON itself out of the index.
+			if (html) return new Response(JSON.stringify({ error: 'not_found' }), { status: 404, headers: { 'content-type': 'application/json; charset=utf-8', 'x-robots-tag': 'noindex' } })
+			const out = new Response(res.body, res)
+			out.headers.set('x-robots-tag', 'noindex')
+			return out
+		}
 		if (!html || /\.html?$/i.test(url.pathname)) return res
-		if (isApi) return new Response(JSON.stringify({ error: 'not_found' }), { status: 404, headers: { 'content-type': 'application/json; charset=utf-8' } })
 		const out = rewrite(res, NOT_FOUND(url.pathname))
 		return new Response(out.body, { status: 404, headers: out.headers })
 	}

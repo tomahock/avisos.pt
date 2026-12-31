@@ -39,6 +39,9 @@ test('phones: "Hoje" line under each station and the new sorts in the select @re
 for (const width of [1024, 1280]) {
 	test(`${width} px: the table fits without horizontal scroll; sorting works`, async ({ page, isMobile }) => {
 		test.skip(isMobile, 'table layout')
+		// Worst case, deterministic: Fira Sans loads with display=optional, so a
+		// first visit may stay on the metric-matched fallback (#62).
+		await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort())
 		await page.setViewportSize({ width, height: 900 })
 		await page.goto('/estacoes')
 		const table = page.getByRole('table')

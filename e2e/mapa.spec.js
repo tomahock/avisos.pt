@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { watchErrors } from './helpers.js'
+import { noHorizontalScroll, watchErrors } from './helpers.js'
 
 const YELLOW = 'path.leaflet-interactive[fill="#facc15"]'
 
@@ -40,25 +40,17 @@ test('the period picker really filters what the polygons show', async ({ page })
 	await expect(acores.locator(YELLOW)).toHaveCount(0)
 })
 
-// Phones: the legend is a strip under the continental map, never over it, so
-// a popup's close button can't end up under it. Wider screens keep the
-// overlay legend on every map, as before.
-test('a popup close button is never covered by the legend @responsive', async ({ page }) => {
+// #50: nothing may cover a popup's close button. The legend is a strip under
+// the continental map — over it, it hid the button on phones and tablets.
+async function popupCloses(page) {
 	await page.goto('/mapa')
 	const continental = page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name: 'Portugal Continental' }) })
 	const map = continental.locator('.leaflet-container')
 	await expect(map).toBeVisible()
-	// Overlay legend on each map (sm+), strip only under the continental one.
-	await expect(page.getByTestId('map-legend')).toHaveCount(3)
-	await expect(page.getByTestId('map-legend-strip')).toHaveCount(1)
 
-	const mobile = (page.viewportSize()?.width ?? 1280) < 640
-	await expect(continental.getByTestId('map-legend-strip')).toBeVisible({ visible: mobile })
-	await expect(continental.getByTestId('map-legend')).toBeVisible({ visible: !mobile })
-
-	// Open a popup in the north-east (Mirandela, district of Bragança), the
-	// part of the country under the overlay legend's corner. Offset from the
-	// map centre (39.6, -8.2) at zoom 7, so it holds at any map size.
+	// Open a popup in the north-east (Mirandela, district of Bragança), next to
+	// the top-right corner. Offset from the map centre (39.6, -8.2) at zoom 7,
+	// so it holds at any map size.
 	const box = await map.boundingBox()
 	await map.click({ position: { x: Math.round(box.width / 2 + 93), y: Math.round(box.height / 2 - 225) } })
 	const close = map.locator('.leaflet-popup-close-button')
@@ -76,8 +68,26 @@ test('a popup close button is never covered by the legend @responsive', async ({
 			{ message: 'close button is under another element' }
 		)
 		.toBe(true)
-	if (mobile) expect((await close.boundingBox()).width).toBeGreaterThanOrEqual(40)
+	if (page.viewportSize().width < 640) expect((await close.boundingBox()).width).toBeGreaterThanOrEqual(40)
 
 	await close.click()
 	await expect(map.locator('.leaflet-popup')).toHaveCount(0)
+
+	// One legend, starting where the map ends.
+	const legend = page.getByTestId('map-legend')
+	await expect(legend).toHaveCount(1)
+	const [m, l] = [await map.boundingBox(), await legend.boundingBox()]
+	expect(l.y).toBeGreaterThanOrEqual(m.y + m.height - 1)
+}
+
+test('a popup close button is never covered by the legend @responsive', async ({ page }) => {
+	await popupCloses(page)
 })
+
+for (const width of [320, 768]) {
+	test(`a popup close button is never covered by the legend at ${width} px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 1024 })
+		await popupCloses(page)
+		await noHorizontalScroll(page)
+	})
+}

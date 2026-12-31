@@ -16,6 +16,8 @@ export function useWarningsData() {
 	const [obsHour, setObsHour] = useState(null)
 	// Since-00:00 aggregates per station (#48), from /api/observations.
 	const [today, setToday] = useState({})
+	// 'loading' | 'ready' | 'error' — /estacoes waits for it (CLS, #62).
+	const [obsStatus, setObsStatus] = useState('loading')
 	const [error, setError] = useState(null)
 	const [updatedAt, setUpdatedAt] = useState(null)
 	const [reloadKey, setReloadKey] = useState(0)
@@ -39,13 +41,17 @@ export function useWarningsData() {
 			.catch((err) => {
 				if (err.name !== 'AbortError') setStationsStatus('error')
 			})
+		setObsStatus('loading')
 		fetchJson('/api/observations', ctrl.signal)
 			.then((data) => {
 				setObs(data?.stations ?? {})
 				setObsHour(data?.hour ?? null)
 				setToday(data?.today ?? {})
+				setObsStatus('ready')
 			})
-			.catch(() => {})
+			.catch((err) => {
+				if (err.name !== 'AbortError') setObsStatus('error')
+			})
 		return () => ctrl.abort()
 	}, [reloadKey])
 
@@ -55,5 +61,5 @@ export function useWarningsData() {
 		setReloadKey((k) => k + 1)
 	}, [])
 
-	return { warnings, stations, stationsStatus, obs, obsHour, today, error, updatedAt, retry }
+	return { warnings, stations, stationsStatus, obs, obsHour, obsStatus, today, error, updatedAt, retry }
 }

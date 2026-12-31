@@ -8,13 +8,13 @@ import ShareButtons from '../components/share/ShareButtons.jsx'
 import StateError from '../components/warnings/StateError.jsx'
 import StateLoading from '../components/warnings/StateLoading.jsx'
 import WarningCard from '../components/warnings/WarningCard.jsx'
+import BorderWarnings from '../components/district/BorderWarnings.jsx'
 import Breadcrumb from '../components/district/Breadcrumb.jsx'
 import DistrictTimeline from '../components/district/DistrictTimeline.jsx'
 import OtherAreas from '../components/district/OtherAreas.jsx'
 import DistrictStations from '../components/stations/DistrictStations.jsx'
 import DistrictHistory from '../components/district/DistrictHistory.jsx'
 import DistrictIncidents from '../components/district/DistrictIncidents.jsx'
-import MadeiraOccurrences from '../components/district/MadeiraOccurrences.jsx'
 import { IPMA_AREAS, areaCentroid, codeFromSlug } from '../data/ipmaAreas.js'
 import { levelMeta, worstLevelId } from '../data/levels.js'
 import { useNow } from '../hooks/useNow.js'
@@ -37,7 +37,7 @@ export default function DistritoPage() {
 }
 
 function District({ code }) {
-	const { warnings, stations, obs, error, updatedAt, retry } = useWarningsData()
+	const { warnings, stations, stationsStatus, obs, obsStatus, error, updatedAt, retry } = useWarningsData()
 	const now = useNow()
 	const area = IPMA_AREAS[code]
 
@@ -52,7 +52,11 @@ function District({ code }) {
 			</Layout>
 		)
 	}
-	if (warnings === null) {
+	// Also wait for the station catalog and readings: the observation strip in
+	// the header and the stations section only exist with them, and inserting
+	// them under content already on screen pushed the page (CLS, #64).
+	// Any of them failing still shows the page.
+	if (warnings === null || stationsStatus === 'loading' || obsStatus === 'loading') {
 		return (
 			<Layout>
 				<StateLoading />
@@ -119,8 +123,8 @@ function District({ code }) {
 					</div>
 				)}
 
+				<BorderWarnings code={code} />
 				<DistrictIncidents code={code} />
-				<MadeiraOccurrences code={code} />
 				<DistrictHistory code={code} />
 
 				<p className="mt-6 flex flex-wrap gap-x-4 gap-y-1 text-sm">

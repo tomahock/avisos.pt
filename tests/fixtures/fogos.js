@@ -6,6 +6,8 @@ export function fogosRoute(fx, url) {
 	const p = u.pathname
 	const q = u.searchParams
 	if (p === '/v2/warnings/ipma') return { status: 200, body: fx.warnings }
+	// `peninsula` is accepted and ignored: the fixtures are all peninsular.
+	if (p === '/v2/warnings/aemet') return { status: 200, body: fx.aemetWarnings ?? [] }
 	if (p === '/v2/warnings/ipma/history') {
 		const csv = (name) => (q.get(name) ? q.get(name).split(',') : null)
 		const area = csv('area')
@@ -31,7 +33,5 @@ export function fogosRoute(fx, url) {
 	m = p.match(/^\/v2\/weather\/stations\/(\d+)\/daily$/)
 	if (m) return { status: 200, body: fx.stationDaily(m[1], Number(q.get('days') ?? 30)) }
 	if (p === '/v2/incidents/active') return { status: 200, body: fx.incidents }
-	if (p === '/v2/madeira/events/current') return { status: 200, body: { success: true, data: fx.madeiraEvent ?? null } }
-	if (p === '/v2/madeira/occurrences') return { status: 200, body: { success: true, data: fx.madeiraOccurrences ?? [] } }
 	return { status: 404, body: { error: 'not_found' } }
 }

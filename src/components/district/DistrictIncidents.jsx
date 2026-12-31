@@ -90,6 +90,21 @@ export default function DistrictIncidents({ code }) {
 	if (!continental) return null
 	// Never loaded, or the last good snapshot is too old: hide the section
 	// (a FogosPT outage must not show stale incidents as "em curso").
+	// First load: the section with a line as tall as the empty state, so the
+	// sections below don't jump when the incidents land (CLS, #64).
+	if (all === null && !failed) {
+		return (
+			<section className="mt-10">
+				<div className="flex flex-wrap items-baseline justify-between gap-2">
+					<h2 className="text-lg font-bold text-gray-900">Ocorrências por fenómenos meteorológicos</h2>
+					<span className="text-xs text-gray-500">Proteção civil (ANEPC), em curso</span>
+				</div>
+				<p className="mt-3 flex items-center gap-2 rounded-lg border border-gray-200 bg-surface px-4 py-3 text-sm text-gray-500">
+					<i className="fas fa-spinner fa-spin" aria-hidden />A carregar as ocorrências…
+				</p>
+			</section>
+		)
+	}
 	if (all === null || !loadedAt) return null
 	const stale = failed
 	if (stale && Date.now() - loadedAt.getTime() > MAX_STALE_MS) return null
